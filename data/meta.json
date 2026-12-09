@@ -1,12 +1,12 @@
 {
-  "mirrored_at": "2026-12-08T07:51:54.893101+00:00",
+  "mirrored_at": "2026-12-09T07:07:46.353320+00:00",
   "sources": {
     "52": {
       "url": "https://data.fda.gov.tw/data/opendata/export/52/json",
       "ok": true,
-      "count": 2688,
+      "count": 2703,
       "format": "JSON",
-      "recent_count": 2027
+      "recent_count": 2042
     },
     "5": {
       "url": "https://data.fda.gov.tw/data/opendata/export/5/json",
@@ -15,10 +15,8 @@
     },
     "22": {
       "url": "https://data.fda.gov.tw/data/opendata/export/22/json",
-      "ok": true,
-      "count": 61446,
-      "format": "ZIP內22_5.json",
-      "recent_count": 61446
+      "ok": false,
+      "error": "IncompleteRead(2626628 bytes read)"
     }
   }
 }
