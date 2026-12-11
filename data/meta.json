@@ -1,12 +1,12 @@
 {
-  "mirrored_at": "2026-12-10T10:48:09.717900+00:00",
+  "mirrored_at": "2026-12-11T11:46:36.586643+00:00",
   "sources": {
     "52": {
       "url": "https://data.fda.gov.tw/data/opendata/export/52/json",
       "ok": true,
       "count": 2703,
       "format": "JSON",
-      "recent_count": 2042
+      "recent_count": 2028
     },
     "5": {
       "url": "https://data.fda.gov.tw/data/opendata/export/5/json",
