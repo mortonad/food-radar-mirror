@@ -4,7 +4,11 @@ name: 食安雷達每日鏡像
 
 on:
   schedule:
-    - cron: "45 22 * * *"   # UTC 22:45 = 台北 06:45，趕在 GAS 08:00 掃描前
+    # GitHub 的排程是排隊執行，實測常延後 2～4 小時、偶爾更久。
+    # 所以提早排、排三個時段；當天（台北日期）已經鏡像過，後面的時段會自動跳過。
+    - cron: "25 17 * * *"   # UTC 17:25 = 台北 01:25（主要時段）
+    - cron: "55 19 * * *"   # UTC 19:55 = 台北 03:55（備援）
+    - cron: "45 22 * * *"   # UTC 22:45 = 台北 06:45（備援，原本的時段）
   workflow_dispatch: {}      # 讓你可以在 Actions 頁面手動按「Run workflow」測試
 
 permissions:
@@ -17,13 +21,28 @@ jobs:
       - name: 取出 repo
         uses: actions/checkout@v4
 
+      - name: 今天鏡像過了嗎（排程才檢查；手動執行一律照跑）
+        id: today
+        run: |
+          today=$(TZ=Asia/Taipei date +%F)
+          last=$(python3 -c "import json,datetime as d;m=json.load(open('data/meta.json',encoding='utf-8'));ok=all(s.get('ok') for k,s in m['sources'].items() if k!='5');t=d.datetime.fromisoformat(m['mirrored_at']).astimezone(d.timezone(d.timedelta(hours=8)));print(t.date() if ok else 'retry')" 2>/dev/null || true)
+          echo "台北今天：$today　上次鏡像：$last"
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$last" = "$today" ]; then
+            echo "✅ 今天已經鏡像過，這個備援時段跳過"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: 抓取食藥署資料
+        if: steps.today.outputs.skip != 'true'
         run: python3 fetch_mirror.py
 
       - name: 提交更新
+        if: steps.today.outputs.skip != 'true'
         run: |
           git config user.name "food-radar-bot"
           git config user.email "actions@users.noreply.github.com"
           git add data/
-          git diff --cached --quiet && echo "今日無變化" || git commit -m "mirror: $(date -u +%F)"
+          git diff --cached --quiet && echo "今日無變化" || git commit -m "mirror: $(TZ=Asia/Taipei date +%F)"
           git push
